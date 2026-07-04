@@ -12,6 +12,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ScrollCapsule } from "@/components/ScrollCapsule";
 import {
   CAPSULE_COLLAPSE_MS,
   isCapsuleCompact, toggleCapsuleCompact, onCapsuleCompactChange,
@@ -128,23 +129,27 @@ export function CompactCapsule({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.97 }}
             transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
-            className={`absolute top-full mt-1.5 z-50 flex flex-col gap-0.5 rounded-2xl p-1 ${CHROME} ${align === "end" ? "right-0" : "left-0"}`}
+            className={`absolute top-full mt-1.5 z-50 rounded-2xl p-1 ${CHROME} ${align === "end" ? "right-0" : "left-0"}`}
           >
-            {options.map(o => (
-              <button
-                key={o.value}
-                type="button"
-                onClick={() => { onSelect(o.value); setOpen(false); }}
-                title={o.label}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
-                  o.value === value
-                    ? "bg-primary text-primary-foreground shadow-sm shadow-primary/30"
-                    : "text-muted-foreground/70 hover:text-foreground hover:bg-white/[0.06]"}`}
-              >
-                {o.Icon && <o.Icon className="w-3.5 h-3.5 flex-shrink-0" />}
-                <span>{o.label}</span>
-              </button>
-            ))}
+            {/* bounded compartment — a long option list scrolls INSIDE the capsule (mini pill
+                scrollbar) rather than growing tall enough to overlap a neighbouring capsule */}
+            <ScrollCapsule maxHeight={216} contentClassName="flex flex-col gap-0.5 pr-2">
+              {options.map(o => (
+                <button
+                  key={o.value}
+                  type="button"
+                  onClick={() => { onSelect(o.value); setOpen(false); }}
+                  title={o.label}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
+                    o.value === value
+                      ? "bg-primary text-primary-foreground shadow-sm shadow-primary/30"
+                      : "text-muted-foreground/70 hover:text-foreground hover:bg-white/[0.06]"}`}
+                >
+                  {o.Icon && <o.Icon className="w-3.5 h-3.5 flex-shrink-0" />}
+                  <span>{o.label}</span>
+                </button>
+              ))}
+            </ScrollCapsule>
           </motion.div>
         )}
       </AnimatePresence>

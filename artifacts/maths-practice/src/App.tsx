@@ -18,6 +18,7 @@ import { onRequestOpenSettings } from "@/lib/settingsEvents";
 import { getDevMode, setDevMode, onDevModeChange, getNormalVisuals, setNormalVisuals, onNormalVisualsChange, getNavSteep, setNavSteep, onNavSteepChange, NAV_STEEP_MIN, NAV_STEEP_MAX, CAPSULE_COLLAPSE_MS, getCapsuleSelectMode, setCapsuleSelectMode, onCapsuleSelectModeChange, isCapsuleCompact, toggleCapsuleCompact, onCapsuleCompactChange } from "@/lib/devMode";
 import { DevMarkup } from "@/components/DevMarkup";
 import { ProjectNotes } from "@/components/ProjectNotes";
+import { ScrollCapsule } from "@/components/ScrollCapsule";
 import { TimeCapsule } from "@/components/TimeCapsule";
 import { CursorDot } from "@/components/CursorDot";
 import { getClockSettings, setClockSettings, type ClockSettings } from "@/lib/clockSettings";
@@ -241,7 +242,8 @@ function CapsuleSetting({ id, label, hint, options, value, onSelect, disabled }:
         {open && !selecting && (
           <motion.div key="opts" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
-            <div className="flex flex-col gap-1 pt-1 pl-3">
+            {/* bounded compartment — a long option list (e.g. RSVP speed) scrolls inside the capsule */}
+            <ScrollCapsule maxHeight={168} contentClassName="flex flex-col gap-1 pt-1 pl-3 pr-2">
               {options.map(o => (
                 <button key={o.value} type="button" onClick={() => { onSelect(o.value); setOpen(false); }}
                   className={`w-full flex items-center justify-between py-1.5 px-3 rounded-lg text-[11px] font-mono transition-colors ${
@@ -250,7 +252,7 @@ function CapsuleSetting({ id, label, hint, options, value, onSelect, disabled }:
                   {o.value === value && <span className="text-[8px] opacity-80">●</span>}
                 </button>
               ))}
-            </div>
+            </ScrollCapsule>
           </motion.div>
         )}
       </AnimatePresence>
